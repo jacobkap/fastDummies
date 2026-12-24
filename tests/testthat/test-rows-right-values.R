@@ -1,7 +1,4 @@
-context("dummy_rows_returns right data set")
-
-load(system.file("testdata", "fastDummies_data.rda",
-                 package = "fastDummies"))
+load(test_path("testdata", "fastDummies_data.rda"))
 
 test_that("dummy_rows return expected data.frame", {
   expect_equal(dummy_rows(no_dummies_needed),

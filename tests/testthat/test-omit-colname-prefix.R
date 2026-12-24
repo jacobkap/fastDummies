@@ -46,13 +46,20 @@ test_that("omit_colname_prefix works", {
 
 test_that("omit_colname_prefix does not remove prefix when >1 select_columns",
           {
-            expect_named(
-              dummy_cols(
+            # Two messages: expect_message() takes the first,
+            # suppressMessages() the second.
+            suppressMessages(expect_message(
+              result <- dummy_cols(
                 sample_data,
                 c("colB", "colC"),
                 remove_selected_columns = TRUE,
                 omit_colname_prefix = TRUE
               ),
+              "Can't omit the colname prefix when recoding more than one column.",
+              fixed = TRUE
+            ))
+            expect_named(
+              result,
               c(
                 "colA",
                 "colB_1",

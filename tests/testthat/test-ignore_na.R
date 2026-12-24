@@ -1,5 +1,3 @@
-context("test-ignore_na")
-
 na_test <- data.frame(numbers = 1:5,
                       animals = c("cat", "dog", NA, "dog", NA),
                       stringsAsFactors = FALSE)

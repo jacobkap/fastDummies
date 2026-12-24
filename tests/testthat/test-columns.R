@@ -1,7 +1,4 @@
-context("Makes correct dummy columns")
-
-load(system.file("testdata", "fastDummies_data.rda",
-                 package = "fastDummies"))
+load(test_path("testdata", "fastDummies_data.rda"))
 most_frequent <- data.frame(animal = c("dog",
                                        "cat",
                                        "cat",

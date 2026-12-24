@@ -1,7 +1,4 @@
-context("Order of dummy column values are right")
-
-load(system.file("testdata", "fastDummies_data.rda",
-                 package = "fastDummies"))
+load(test_path("testdata", "fastDummies_data.rda"))
 
 split_example <- data.frame(owner = 1:4,
                             pets = c("dog", "dog, cat, hamster", "cat",

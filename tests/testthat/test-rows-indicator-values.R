@@ -1,7 +1,4 @@
-context("dummy_indicator is only integers 0 and 1")
-
-load(system.file("testdata", "fastDummies_data.rda",
-                 package = "fastDummies"))
+load(test_path("testdata", "fastDummies_data.rda"))
 
 test_that("dummy_indicator is binary column", {
 

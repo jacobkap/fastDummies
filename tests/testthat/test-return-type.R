@@ -1,40 +1,41 @@
-context("test-return-type")
+load(test_path("testdata", "fastDummies_data.rda"))
 
-load(system.file("testdata", "fastDummies_data.rda",
-                 package = "fastDummies"))
+cols_inputs <- list(
+  crime               = crime,
+  crime_city          = crime[, "city", drop = FALSE],
+  crime_year          = crime[, "year", drop = FALSE],
+  crime_full          = crime_full,
+  fastDummies_example = fastDummies_example,
+  fastDummies_full    = fastDummies_full,
+  no_dummies_needed   = no_dummies_needed
+)
+rows_inputs <- cols_inputs[c("crime", "crime_full", "fastDummies_example",
+                             "fastDummies_full", "no_dummies_needed")]
 
-test_that("tibble input returns tibble", {
-  expect_is(dummy_cols(tibble::as_tibble(crime)),                         "tbl_df")
-  expect_is(dummy_cols(tibble::as_tibble(crime[, "city", drop = FALSE])), "tbl_df")
-  expect_is(dummy_cols(tibble::as_tibble(crime[, "year", drop = FALSE])), "tbl_df")
-  expect_is(dummy_cols(tibble::as_tibble(crime_full)),                    "tbl_df")
-  expect_is(dummy_cols(tibble::as_tibble(fastDummies_example)),           "tbl_df")
-  expect_is(dummy_cols(tibble::as_tibble(fastDummies_full)),              "tbl_df")
-  expect_is(dummy_cols(tibble::as_tibble(no_dummies_needed)),             "tbl_df")
-
-  expect_is(dummy_rows(tibble::as_tibble(crime)),               "tbl_df")
-  expect_is(dummy_rows(tibble::as_tibble(crime_full)),          "tbl_df")
-  expect_is(dummy_rows(tibble::as_tibble(fastDummies_example)), "tbl_df")
-  expect_is(dummy_rows(tibble::as_tibble(fastDummies_full)),    "tbl_df")
-  expect_is(dummy_rows(tibble::as_tibble(no_dummies_needed)),   "tbl_df")
-
+test_that("dummy_cols returns the class it was given", {
+  for (name in names(cols_inputs)) {
+    for (type in names(input_classes)) {
+      expect_identical(class(dummy_cols(as_type(cols_inputs[[name]], type))),
+                       input_classes[[type]],
+                       info = paste(name, type))
+    }
+  }
 })
 
-test_that("data.frame input returns data.frame", {
-  expect_is(dummy_cols(crime),               "data.frame")
-  expect_is(dummy_cols(crime$city),          "data.frame")
-  expect_is(dummy_cols(crime$year),          "data.frame")
-  expect_is(dummy_cols(crime_full),          "data.frame")
-  expect_is(dummy_cols(fastDummies_example), "data.frame")
-  expect_is(dummy_cols(fastDummies_full),    "data.frame")
-  expect_is(dummy_cols(no_dummies_needed),   "data.frame")
+test_that("dummy_rows returns the class it was given", {
+  for (name in names(rows_inputs)) {
+    for (type in names(input_classes)) {
+      expect_identical(class(dummy_rows(as_type(rows_inputs[[name]], type))),
+                       input_classes[[type]],
+                       info = paste(name, type))
+    }
+  }
+})
 
-  expect_is(dummy_rows(crime),               "data.frame")
-  expect_is(dummy_rows(crime_full),          "data.frame")
-  expect_is(dummy_rows(fastDummies_example), "data.frame")
-  expect_is(dummy_rows(fastDummies_full),    "data.frame")
-  expect_is(dummy_rows(no_dummies_needed),   "data.frame")
-
+test_that("dummy_cols returns a data.frame for a vector", {
+  expect_identical(class(dummy_cols(crime$city)), "data.frame")
+  expect_identical(class(dummy_cols(crime$year)), "data.frame")
+  expect_identical(class(dummy_cols(as.character(crime$city))), "data.frame")
 })
 
 test_that("grouped_df input returns grouped_df with same groups", {
@@ -51,20 +52,4 @@ test_that("grouped_df input returns grouped_df with same groups", {
   result_rows <- dummy_rows(crime_grouped, select_columns = "year")
   expect_true(dplyr::is_grouped_df(result_rows))
   expect_equal(dplyr::group_vars(result_rows), "city")
-})
-
-test_that("data.table input returns data.table", {
-  expect_is(dummy_cols(data.table::as.data.table(crime)),               "data.table")
-  expect_is(dummy_cols(data.table::as.data.table(crime$city)),          "data.table")
-  expect_is(dummy_cols(data.table::as.data.table(crime$year)),          "data.table")
-  expect_is(dummy_cols(data.table::as.data.table(crime_full)),          "data.table")
-  expect_is(dummy_cols(data.table::as.data.table(fastDummies_example)), "data.table")
-  expect_is(dummy_cols(data.table::as.data.table(fastDummies_full)),    "data.table")
-  expect_is(dummy_cols(data.table::as.data.table(no_dummies_needed)),   "data.table")
-
-  expect_is(dummy_rows(data.table::as.data.table(crime)),               "data.table")
-  expect_is(dummy_rows(data.table::as.data.table(crime_full)),          "data.table")
-  expect_is(dummy_rows(data.table::as.data.table(fastDummies_example)), "data.table")
-  expect_is(dummy_rows(data.table::as.data.table(fastDummies_full)),    "data.table")
-  expect_is(dummy_rows(data.table::as.data.table(no_dummies_needed)),   "data.table")
 })

@@ -1,7 +1,4 @@
-context("dummy_rows returns proper dimensions")
-
-load(system.file("testdata", "fastDummies_data.rda",
-                 package = "fastDummies"))
+load(test_path("testdata", "fastDummies_data.rda"))
 
 
 test_that("dummy_rows returns same number of columns as inputted", {
