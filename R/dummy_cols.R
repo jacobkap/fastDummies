@@ -93,6 +93,9 @@ dummy_cols <- function(.data,
   if (!data.table::is.data.table(.data)) {
     .data <- data.table::as.data.table(.data)
   }
+  # New columns are added in place below, so work on a copy. The caller's
+  # data, data.table or not, is never changed.
+  .data <- data.table::copy(.data)
 
   # Grabs column names that are character or factor class -------------------
   if (!is.null(select_columns)) {
@@ -103,7 +106,9 @@ dummy_cols <- function(.data,
       stop("select_columns is/are not in data. Please check data and spelling.")
     }
   } else if (ncol(.data) == 1) {
-    char_cols <- names(.data)
+    # names() of a data.table is the table's own vector, which grows when
+    # columns are added in place below. Keep a copy.
+    char_cols <- data.table::copy(names(.data))
   } else {
     char_cols_class <- sapply(.data, class)
     char_cols <- c()
@@ -199,9 +204,7 @@ dummy_cols <- function(.data,
 
 
 
-    data.table::alloc.col(.data, ncol(.data) + length(unique_vals))
-
-    .data[, paste0(col_name, "_", unique_vals)] <- 0L
+    .data <- add_zero_columns(.data, paste0(col_name, "_", unique_vals))
     # Work that does not depend on the value is done once per column.
     # rows_by_value()[[k]] holds the rows equal to unique_vals[k], for
     # the first k of each value.
@@ -212,7 +215,10 @@ dummy_cols <- function(.data,
     if (!is.null(split) && length(unique_vals) > 0) {
       split_parts <- strsplit(column_text, split = split)
       max_split_length <- max(sapply(split_parts, length))
-      part_rows <- lapply(1:max_split_length, function(split_length) {
+      # When every value is empty, max_split_length is 0 and this is c(1, 0),
+      # as before. Part 0 gives the text "character(0)" on every row.
+      split_lengths <- 1:max_split_length
+      part_rows <- lapply(split_lengths, function(split_length) {
         rows_by_value(as.character(trimws(sapply(split_parts, `[`,
                                                  split_length))),
                       unique_vals)
@@ -237,9 +243,9 @@ dummy_cols <- function(.data,
       }
 
       if (!is.null(split)) {
-        for (split_length in 1:max_split_length) {
+        for (s in seq_along(split_lengths)) {
           data.table::set(.data,
-            i = part_rows[[split_length]][[first_index]],
+            i = part_rows[[s]][[first_index]],
             j = paste0(col_name, "_", unique_value), value = 1L
           )
         }

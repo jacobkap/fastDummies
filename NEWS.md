@@ -4,6 +4,14 @@
   200 values on 20,000 rows took 27 seconds and now take 0.3 seconds.
   Results are unchanged.
 
+* `dummy_cols()` is faster when a column has many values. 5,000 values on
+  100,000 rows took 21 seconds and now take 1.3 seconds. Results are
+  unchanged.
+
+* A data.table returned by `dummy_cols()` no longer shares columns with the
+  data.table given to it. Before, changing the result in place (with `:=`
+  or `set()`) also changed the original.
+
 # fastDummies 1.7.6
 * Preserve dplyr groups
 
