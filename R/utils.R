@@ -19,3 +19,11 @@ fix_data_type <- function(.data, data_type) {
 
   return(.data)
 }
+
+# Rows of x that equal each of values, as a list in the order of values.
+# A value that repeats gets its rows only at its first position. NA in
+# x matches NA in values.
+rows_by_value <- function(x, values) {
+  first_match <- data.table::chmatch(x, values, nomatch = 0L)
+  split(seq_along(x), factor(first_match, levels = seq_along(values)))
+}

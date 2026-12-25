@@ -1,3 +1,9 @@
+# fastDummies (development version)
+
+* `dummy_cols()` with `split` is much faster when a column has many values.
+  200 values on 20,000 rows took 27 seconds and now take 0.3 seconds.
+  Results are unchanged.
+
 # fastDummies 1.7.6
 * Preserve dplyr groups
 

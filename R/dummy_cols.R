@@ -202,14 +202,28 @@ dummy_cols <- function(.data,
     data.table::alloc.col(.data, ncol(.data) + length(unique_vals))
 
     .data[, paste0(col_name, "_", unique_vals)] <- 0L
-    for (unique_value in unique_vals) {
+    # Work that does not depend on the value is done once per column.
+    # rows_by_value()[[k]] holds the rows equal to unique_vals[k], for
+    # the first k of each value.
+    column_text <- as.character(.data[[col_name]])
+    na_rows <- which(is.na(.data[[col_name]]))
+    value_rows <- rows_by_value(column_text, unique_vals)
+    first_indices <- data.table::chmatch(unique_vals, unique_vals)
+    if (!is.null(split) && length(unique_vals) > 0) {
+      split_parts <- strsplit(column_text, split = split)
+      max_split_length <- max(sapply(split_parts, length))
+      part_rows <- lapply(1:max_split_length, function(split_length) {
+        rows_by_value(as.character(trimws(sapply(split_parts, `[`,
+                                                 split_length))),
+                      unique_vals)
+      })
+      not_na_rows <- which(!is.na(.data[[col_name]]))
+    }
+    for (k in seq_along(unique_vals)) {
+      unique_value <- unique_vals[k]
+      first_index <- first_indices[k]
       data.table::set(.data,
-        i =
-          which(data.table::chmatch(
-            as.character(.data[[col_name]]),
-            unique_value,
-            nomatch = 0
-          ) == 1L),
+        i = value_rows[[first_index]],
         j = paste0(col_name, "_", unique_value), value = 1L
       )
 
@@ -217,34 +231,20 @@ dummy_cols <- function(.data,
       # Sets NA values to NA, only for columns that are not the NA columns
       if (!is.na(unique_value)) {
         data.table::set(.data,
-          i =
-            which(is.na(.data[[col_name]])),
+          i = na_rows,
           j = paste0(col_name, "_", unique_value), value = NA
         )
       }
 
       if (!is.null(split)) {
-        max_split_length <- max(sapply(strsplit(as.character(.data[[col_name]]),
-          split = split
-        ), length))
         for (split_length in 1:max_split_length) {
           data.table::set(.data,
-            i =
-              which(data.table::chmatch(
-                as.character(trimws(sapply(
-                  strsplit(as.character(.data[[col_name]]),
-                    split = split
-                  ),
-                  `[`, split_length
-                ))),
-                unique_value,
-                nomatch = 0
-              ) == 1L),
+            i = part_rows[[split_length]][[first_index]],
             j = paste0(col_name, "_", unique_value), value = 1L
           )
         }
         if (is.na(unique_value)) {
-          .data[[paste0(col_name, "_", unique_value)]][which(!is.na(.data[[col_name]]))] <- 0
+          .data[[paste0(col_name, "_", unique_value)]][not_na_rows] <- 0
         }
       }
     }
